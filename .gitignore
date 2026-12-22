@@ -1,12 +1,29 @@
+# Ambiente virtual
+venv/
+.venv/
+
+# Variáveis de ambiente e senhas
 .env
 .env.*
 !.env.example
-.venv/
-venv/
+
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
 *.log
+
+# Banco de dados local
+*.sqlite3
+*.db
+
+# Arquivos temporários
+*.tmp
+.DS_Store
+Thumbs.db

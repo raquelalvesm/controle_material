@@ -3,6 +3,7 @@ from sqlalchemy import Boolean, DateTime, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base
+from sqlalchemy import Text
 
 
 class Usuario(Base):
@@ -18,7 +19,9 @@ class Usuario(Base):
         index=True,
         nullable=False
     )
-
+    senha_hash: Mapped[str] = mapped_column(
+        Text, nullable=False
+        )
     email: Mapped[str | None] = mapped_column(
         String(150),
         unique=True,
