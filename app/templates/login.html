@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - Controle de Material Permanente | JFPI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', path='/css/style.css') }}">
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <section class="login-card">
+
+            <div class="login-header">
+                <div class="logo">JFPI</div>
+
+                <h1>Controle de Material Permanente</h1>
+
+                <p>Justiça Federal no Piauí</p>
+            </div>
+
+            <div class="login-content">
+
+                <h2>Acesso ao sistema</h2>
+
+                <form method="POST" action="/login">
+
+                    <div class="form-group">
+                        <label for="usuario">Usuário</label>
+                        <input
+                            type="text"
+                            id="usuario"
+                            name="usuario"
+                            placeholder="Digite seu usuário"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="senha">Senha</label>
+                        <input
+                            type="password"
+                            id="senha"
+                            name="senha"
+                            placeholder="Digite sua senha"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit">Entrar</button>
+
+                </form>
+
+            </div>
+
+            <footer>
+                Controle de Material Permanente - JFPI
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
