@@ -121,6 +121,8 @@ python criar_usuario.py
 Esse procedimento deverá ser executado pelo responsável autorizado, evitando cadastros duplicados no ambiente compartilhado.
 
 ## 8. Executar o sistema
+- Atualize o requirements.txt:
+python -m pip freeze > requirements.txt
 
 Com o ambiente virtual ativado e o `.env` configurado:
 

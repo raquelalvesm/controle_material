@@ -4,7 +4,10 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 from fastapi import Form
-
+import os
+from dotenv import load_dotenv
+from starlette.middleware.sessions import SessionMiddleware
+from app.routes.auth import router as auth_router
 
 app = FastAPI(
     title="Controle de Material Permanente - JFPI",
@@ -12,8 +15,21 @@ app = FastAPI(
     version="1.0.0"
 )
 
+
+load_dotenv()
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.getenv("SECRET_KEY"),
+    same_site="lax",
+    https_only=False
+)
+# REGISTRO DAS ROTAS DE AUTENTICAÇÃO
+app.include_router(auth_router)
+
 templates = Jinja2Templates(directory="app/templates")
 
+# CONFIGURAÇÃO DOS ARQUIVOS ESTÁTICOS
 app.mount(
     "/static",
     StaticFiles(directory="app/static"),
