@@ -1,7 +1,13 @@
 from __future__ import annotations
 
 import io
+import os
 import zipfile
+from pathlib import Path
+
+# Isola os testes em banco SQLite temporario para nunca tocar no PostgreSQL configurado no .env
+_TEST_DB = Path(__file__).resolve().parent.parent / "data" / "test_patrimonio.db"
+os.environ["DATABASE_URL"] = f"sqlite:///{_TEST_DB.as_posix()}"
 
 from fastapi.testclient import TestClient
 

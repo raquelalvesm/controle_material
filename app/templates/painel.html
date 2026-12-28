@@ -193,7 +193,7 @@
             <div class="card-header">
               <div>
                 <h2 class="card-title">Relatório de Inventário e Exportação</h2>
-                <p class="card-subtitle">Gere planilha <span class="code-mono">.xlsx</span>, CSV, backup JSON ou snapshot SQLite</p>
+                <p class="card-subtitle">Gere planilha <span class="code-mono">.xlsx</span>, CSV{% if is_sqlite %}, backup JSON ou snapshot SQLite{% else %} ou backup JSON{% endif %}</p>
               </div>
               <div class="export-toolbar">
                 <button class="btn btn-emerald" id="btnExportXlsxMain">
@@ -206,7 +206,7 @@
                   Importar Backup (.json)
                   <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
                 </label>
-                {% if user_perfil == 'admin' %}
+                {% if user_perfil == 'admin' and is_sqlite %}
                 <button class="btn btn-navy" id="btnBackupSqlite">Snapshot SQLite</button>
                 {% endif %}
               </div>

@@ -40,7 +40,8 @@ class Settings(BaseSettings):
     )
 
     APP_NAME: str = "PatrimônioOS — Controle de Material Permanente"
-    DATABASE_URL: str = f"sqlite:///{(DATA_DIR / 'patrimonio.db').as_posix()}"
+    DATABASE_URL: str = ""
+    AUTO_CREATE_SCHEMA: bool = False
     SECRET_KEY: str = ""
     SESSION_EXPIRE_MINUTES: int = 480
     COOKIE_SECURE: bool = False
@@ -69,6 +70,15 @@ class Settings(BaseSettings):
     ORACLE_USER: str | None = None
     ORACLE_PASSWORD: str | None = None
     ORACLE_DSN: str | None = None
+
+    @property
+    def is_sqlite(self) -> bool:
+        return self.DATABASE_URL.strip().lower().startswith("sqlite")
+
+    @property
+    def is_postgresql(self) -> bool:
+        url = self.DATABASE_URL.strip().lower()
+        return url.startswith("postgresql") or url.startswith("postgres")
 
     @property
     def trusted_proxy_set(self) -> set[str]:

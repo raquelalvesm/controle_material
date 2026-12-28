@@ -45,6 +45,7 @@ def painel_principal(
             "user_perfil_label": PERFIL_LABELS.get(role, "Leitor (Somente Consulta)"),
             "user_mfa": "true" if user.mfa_habilitado else "false",
             "csrf_token": csrf_token,
+            "is_sqlite": settings.is_sqlite,
         },
     )
     if needs_cookie:
