@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='/favicon.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', path='/css/painel.css') }}" />
+</head>
+<body data-user-id="{{ user_id }}" data-user-role="{{ user_perfil }}" data-user-name="{{ user_nome }}" data-user-mfa="{{ user_mfa }}" data-csrf-token="{{ csrf_token }}">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-badge">P</div>
+        <div>
+          <div class="brand-title">PatrimônioOS</div>
+          <div class="brand-sub">Inspeção Patrimonial</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navegação principal">
+        <button class="nav-btn active" data-view="conferencia">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Conferência por Tombo
+        </button>
+        <button class="nav-btn" data-view="locais">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+          Locais Físicos
+        </button>
+        <button class="nav-btn" data-view="exportar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/><path d="M10 9H8"/></svg>
+          Exportar Excel (.xlsx)
+        </button>
+        <button class="nav-btn" data-view="auditoria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Auditoria
+        </button>
+        {% if user_perfil == 'admin' %}
+        <button class="nav-btn" data-view="usuarios">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Usuários
+        </button>
+        {% endif %}
+      </nav>
+
+      <div class="user-box">
+        <div class="user-meta">
+          <div class="user-name" title="{{ user_nome }}">{{ user_nome }}</div>
+          <div class="user-role">{{ user_perfil_label }}</div>
+        </div>
+        <div class="user-actions">
+          <button type="button" class="btn-sidebar-sec" id="btnMfaConfig">2FA</button>
+          <button type="button" class="btn-sidebar-sec" id="btnChangePass">Senha</button>
+          <form method="POST" action="/logout" class="flex-1-row">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn-logout">Sair</button>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="topbarTitle">Conferência por Tombo</h1>
+            <p class="page-subtitle" id="topbarSubtitle">Inspeção rápida por tombamento e gestão de bens</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline" id="btnNewAssetTop">+ Cadastrar Bem</button>
+          <button class="btn btn-navy" id="btnNewLocalTop">+ Cadastrar Local Físico</button>
+          <button class="btn btn-emerald" id="btnExportXlsxTop" title="Exporta planilha Excel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="btnExportXlsxTopLabel">Exportar Tudo (.xlsx)</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ================= VIEW 1: CONFERÊNCIA POR TOMBO ================= -->
+        <section class="view active" id="view-conferencia">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Identificação e Conferência do Bem</h2>
+                <p class="card-subtitle">Digite ou bipe o número do tombo (leitor de código de barras/QR), ou selecione na lista abaixo</p>
+              </div>
+              <form id="tomboSearchForm" class="search-inline">
+                <div class="search-wrap search-wrap-lg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="text" id="tomboInput" class="input" placeholder="Digite ou bipe o tombo" autocomplete="off" />
+                </div>
+                <button type="submit" class="btn btn-primary">Buscar Tombo</button>
+              </form>
+            </div>
+
+            <div class="card-body">
+              <div id="inspectionArea"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Bens Cadastrados</h2>
+                <p class="card-subtitle">Clique em uma linha para abrir na conferência, ou utilize edição, histórico e baixa</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btnBulkAssets">+ Importar Bens (CSV)</button>
+            </div>
+            <div class="filter-bar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="assetSearch" class="input" placeholder="Buscar por tombo, descrição, categoria, nº série ou responsável..." />
+              </div>
+              <select id="assetStatusFilter" class="select">
+                <option value="">Todos os Status</option>
+                <option value="pendentes">Pendentes</option>
+                <option value="conferidos">Conferidos</option>
+                <option value="divergencias">Divergências</option>
+                <option value="avarias">Avarias / Inservíveis</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Tombo</th>
+                    <th>Descrição / Categoria</th>
+                    <th>Local Esperado</th>
+                    <th>Local Encontrado</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="assetsTbody"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar" id="assetsPagination"></div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: LOCAIS FÍSICOS ================= -->
+        <section class="view" id="view-locais">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Cadastro de Locais Físicos</h2>
+                <p class="card-subtitle">Gerencie salas, gabinetes, salas de audiência, arquivos e depósitos da unidade judiciária</p>
+              </div>
+              <button class="btn btn-navy" id="btnNewLocalFull">+ Cadastrar Local Físico</button>
+            </div>
+            <div class="filter-bar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="localFullSearch" class="input" placeholder="Buscar por código, nome do local, andar/bloco ou responsável..." />
+              </div>
+              <select id="localFullTypeFilter" class="select">
+                <option value="">Todos os Tipos</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Local Físico</th>
+                    <th>Bloco / Andar</th>
+                    <th>Responsável</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="locaisFullTbody"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar" id="locaisPagination"></div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: EXPORTAR EXCEL ================= -->
+        <section class="view" id="view-exportar">
+          <div class="kpi-grid" id="exportKpiGrid"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Relatório de Inventário e Exportação</h2>
+                <p class="card-subtitle">Gere planilha <span class="code-mono">.xlsx</span>, CSV, backup JSON ou snapshot SQLite</p>
+              </div>
+              <div class="export-toolbar">
+                <button class="btn btn-emerald" id="btnExportXlsxMain">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Baixar Excel (.xlsx)
+                </button>
+                <button class="btn btn-outline" id="btnExportCsv">Baixar CSV (.csv)</button>
+                <button class="btn btn-outline" id="btnExportJson">Exportar Backup (.json)</button>
+                <label class="btn btn-outline cursor-pointer" id="lblImportJson">
+                  Importar Backup (.json)
+                  <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+                </label>
+                {% if user_perfil == 'admin' %}
+                <button class="btn btn-navy" id="btnBackupSqlite">Snapshot SQLite</button>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <select id="exportScopeFilter" class="select">
+                <option value="todos">Todos os Bens</option>
+                <option value="conferidos">Apenas Conferidos</option>
+                <option value="pendentes">Apenas Pendentes</option>
+                <option value="divergencias">Divergências de Local</option>
+                <option value="avarias">Danificados / Inservíveis / Não localizados</option>
+              </select>
+              <select id="exportLocalFilter" class="select"></select>
+              <span id="exportCountLabel" class="ml-auto-muted"></span>
+            </div>
+
+            <div class="card-body card-body-pb0">
+              <div class="summary-strip" id="exportSummaryStrip"></div>
+            </div>
+
+            <div class="table-wrap table-wrap-mt">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tombo</th>
+                    <th>Descrição</th>
+                    <th>Categoria</th>
+                    <th>Local Esperado</th>
+                    <th>Local Encontrado</th>
+                    <th>Andar / Secretaria</th>
+                    <th>Divergência</th>
+                    <th>Situação do Bem</th>
+                    <th>Status</th>
+                    <th>Data / Hora</th>
+                  </tr>
+                </thead>
+                <tbody id="exportPreviewTbody"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar" id="exportPagination"></div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 4: AUDITORIA ================= -->
+        <section class="view" id="view-auditoria">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Trilha de Auditoria</h2>
+                <p class="card-subtitle">Registro cronológico encadeado (SHA-256, IP de origem e horário local UTC-3)</p>
+              </div>
+              {% if user_perfil == 'admin' %}
+              <button class="btn btn-outline btn-sm" id="btnVerifyAudit">Verificar Integridade (SHA-256)</button>
+              {% endif %}
+            </div>
+            <div class="filter-bar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="auditSearch" class="input" placeholder="Filtrar por autor, ação ou detalhe..." />
+              </div>
+            </div>
+            <div class="audit-list" id="auditListContainer"></div>
+            <div class="pagination-bar" id="auditPagination"></div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 5: USUÁRIOS (ADMIN) ================= -->
+        {% if user_perfil == 'admin' %}
+        <section class="view" id="view-usuarios">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Pré-cadastro e Gestão de Usuários (RBAC)</h2>
+                <p class="card-subtitle">Pré-cadastre servidores com e-mail institucional; o sistema gera um PIN único para o 1º acesso</p>
+              </div>
+              <div class="export-toolbar">
+                <button class="btn btn-outline" id="btnBulkUsers">+ Importar Lista (Pré-cadastro)</button>
+                <button class="btn btn-primary" id="btnNewUser">+ Pré-cadastrar Usuário</button>
+              </div>
+            </div>
+            <div class="filter-bar">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="userSearch" class="input" placeholder="Buscar usuário por nome, e-mail ou perfil..." />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nome</th>
+                    <th>E-mail Institucional</th>
+                    <th>Perfil</th>
+                    <th>1º Acesso / Senha</th>
+                    <th>Status</th>
+                    <th>Criado em</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTbody"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar" id="usersPagination"></div>
+          </div>
+        </section>
+        {% endif %}
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: CADASTRAR / EDITAR LOCAL FÍSICO -->
+  <div class="modal-backdrop" id="localModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="localModalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="localModalTitle">Cadastrar Local Físico</h3>
+        <button class="modal-close" data-close-modal="localModal" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="localForm">
+        <div class="modal-body">
+          <input type="hidden" id="localEditId" />
+          <div class="field">
+            <label for="localCodigo">Código *</label>
+            <input id="localCodigo" class="input" required placeholder="Ex.: LOC-01" />
+          </div>
+          <div class="field">
+            <label for="localNomeCombo">Tipo e Nome do Local Físico *</label>
+            <input id="localNomeCombo" list="locaisComboList" class="input" required autocomplete="off" placeholder="Selecione da lista ou digite o nome do local" />
+            <datalist id="locaisComboList"></datalist>
+            <div class="hint">Você pode escolher um tipo já listado ou digitar um novo diretamente nesta caixa.</div>
+          </div>
+          <div class="field">
+            <label for="localAndar">Bloco / Andar *</label>
+            <input id="localAndar" class="input" required placeholder="Informe o bloco ou andar" />
+          </div>
+          <div class="field">
+            <label for="localResponsavel">Responsável *</label>
+            <input id="localResponsavel" class="input" required placeholder="Nome do responsável pelo local" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="localModal">Cancelar</button>
+          <button type="submit" class="btn btn-navy" id="btnSubmitLocal">Salvar Local</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CADASTRAR / EDITAR BEM -->
+  <div class="modal-backdrop" id="assetModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="assetModalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="assetModalTitle">Cadastrar Novo Bem</h3>
+        <button class="modal-close" data-close-modal="assetModal" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="assetForm">
+        <div class="modal-body">
+          <input type="hidden" id="assetEditId" />
+          <input type="hidden" id="assetEditVersao" />
+          <div class="modal-row">
+            <div class="field">
+              <label for="assetTombo">Número do Tombo *</label>
+              <input id="assetTombo" class="input" required placeholder="Número do tombamento" />
+            </div>
+            <div class="field">
+              <label for="assetCategoria">Categoria *</label>
+              <select id="assetCategoria" class="select" required>
+                <option value="Informática">Informática</option>
+                <option value="Mobiliário">Mobiliário</option>
+                <option value="Equipamento de Áudio/Vídeo">Equipamento de Áudio/Vídeo</option>
+                <option value="Climatização">Climatização</option>
+                <option value="Impressão / Digitalização">Impressão / Digitalização</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="assetDescricao">Descrição do Bem *</label>
+            <input id="assetDescricao" class="input" required placeholder="Descrição detalhada do bem" />
+          </div>
+          <div class="modal-row">
+            <div class="field">
+              <label for="assetSerie">Nº de Série</label>
+              <input id="assetSerie" class="input" placeholder="Número de série (opcional)" />
+            </div>
+            <div class="field">
+              <label for="assetValor">Valor Contábil (R$)</label>
+              <input id="assetValor" type="number" step="0.01" min="0" class="input" placeholder="0.00" />
+            </div>
+          </div>
+          <div class="modal-row">
+            <div class="field">
+              <label for="assetLocalEsperado">Local Esperado *</label>
+              <select id="assetLocalEsperado" class="select" required></select>
+            </div>
+            <div class="field">
+              <label for="assetResponsavel">Responsável</label>
+              <input id="assetResponsavel" class="input" placeholder="Nome do servidor/magistrado" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="assetModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitAsset">Salvar Bem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORTAR BENS EM LOTE (CSV/TXT) -->
+  <div class="modal-backdrop" id="bulkAssetsModal">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="bulkAssetsTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="bulkAssetsTitle">Importar Bens Patrimoniais em Lote</h3>
+        <button class="modal-close" data-close-modal="bulkAssetsModal" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="bulkAssetsForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="bulkAssetsFile">Carregar arquivo (.csv ou .txt) — opcional</label>
+            <input type="file" id="bulkAssetsFile" class="input" accept=".csv,.txt,text/csv,text/plain" />
+          </div>
+          <div class="field">
+            <label for="bulkAssetsText">Lista de bens (1 por linha: Tombo; Descrição; Categoria; Código Local; Série; Valor; Responsável) *</label>
+            <textarea id="bulkAssetsText" rows="8" class="textarea" required placeholder="PAT-00101; Monitor LED 24; Informática; LOC-01; SN-001; 1200.00; Maria Silva"></textarea>
+            <div class="hint">Separador ponto e vírgula (;) ou vírgula (,). O Código Local deve existir previamente em Locais Físicos.</div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="bulkAssetsModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitBulkAssets">Importar Bens</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: HISTÓRICO DE CONFERÊNCIAS DO BEM -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="historyModalTitle">Histórico de Vistorias</h3>
+        <button class="modal-close" data-close-modal="historyModal" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body" id="historyModalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close-modal="historyModal">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VER BENS DO LOCAL -->
+  <div class="modal-backdrop" id="localAssetsModal">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="localAssetsTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="localAssetsTitle">Bens do Local</h3>
+        <button class="modal-close" data-close-modal="localAssetsModal" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body" id="localAssetsBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close-modal="localAssetsModal">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CADASTRAR / EDITAR USUÁRIO -->
+  <div class="modal-backdrop" id="userModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="userModalTitle">Pré-cadastrar Usuário</h3>
+        <button class="modal-close" data-close-modal="userModal" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="userForm">
+        <div class="modal-body">
+          <input type="hidden" id="userEditId" />
+          <div class="field">
+            <label for="userNome">Nome Completo *</label>
+            <input id="userNome" class="input" required placeholder="Nome completo do servidor" />
+          </div>
+          <div class="modal-row">
+            <div class="field">
+              <label for="userEmail">E-mail Institucional *</label>
+              <input id="userEmail" type="email" class="input" required placeholder="nome@jfpi.jus.br" />
+            </div>
+            <div class="field">
+              <label for="userPerfil">Nível de Acesso *</label>
+              <select id="userPerfil" class="select" required>
+                <option value="leitor">Leitor (Somente Consulta)</option>
+                <option value="operador">Operador (Vistoria e Edição)</option>
+                <option value="admin">Administrador (Acesso Total)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="userSenha" id="userSenhaLabel">Senha (opcional — deixe em branco para gerar PIN de 1º acesso)</label>
+            <input id="userSenha" type="password" class="input" minlength="8" placeholder="Deixe em branco para pré-cadastro com PIN" />
+          </div>
+          <label class="checkbox-row is-hidden" id="userAtivoRow">
+            <input type="checkbox" id="userAtivo" checked />
+            Usuário ativo no sistema
+          </label>
+          <label class="checkbox-row is-hidden" id="userLimparSenhaRow">
+            <input type="checkbox" id="userLimparSenha" />
+            Redefinir para 1º acesso (limpar senha e gerar novo PIN)
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="userModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitUser">Salvar Usuário</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORTAR LISTA DE USUÁRIOS (PRÉ-CADASTRO EM LOTE) -->
+  <div class="modal-backdrop" id="bulkUsersModal">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="bulkUsersTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="bulkUsersTitle">Pré-cadastro em Lote (E-mails Institucionais)</h3>
+        <button class="modal-close" data-close-modal="bulkUsersModal" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="bulkUsersForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="bulkUsersFile">Carregar arquivo (.csv ou .txt) — opcional</label>
+            <input type="file" id="bulkUsersFile" class="input" accept=".csv,.txt,text/csv,text/plain" />
+          </div>
+          <div class="field">
+            <label for="bulkUsersText">Lista de pessoas (1 por linha: Nome Completo; email@jfpi.jus.br; perfil) *</label>
+            <textarea id="bulkUsersText" rows="8" class="textarea" required placeholder="Maria da Silva; maria.silva@jfpi.jus.br; operador&#10;João Souza; joao.souza@jfpi.jus.br; leitor"></textarea>
+            <div class="hint">Separadores aceitos: ponto e vírgula (;) ou vírgula (,). Perfis aceitos: admin, operador, leitor (padrão: leitor).</div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="bulkUsersModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitBulkUsers">Importar Lista e Gerar PINs</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXIBIÇÃO ÚNICA DE CÓDIGO(S) DE ATIVAÇÃO (PIN) -->
+  <div class="modal-backdrop" id="pinResultModal">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="pinResultTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="pinResultTitle">Código(s) de Ativação de 1º Acesso</h3>
+        <button class="modal-close" data-close-modal="pinResultModal" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body" id="pinResultBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="btnCopyPins">Copiar Lista</button>
+        <button type="button" class="btn btn-primary" data-close-modal="pinResultModal">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAÇÃO 2FA (TOTP) -->
+  <div class="modal-backdrop" id="mfaModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mfaModalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="mfaModalTitle">Autenticação em Dois Fatores (2FA / TOTP)</h3>
+        <button class="modal-close" data-close-modal="mfaModal" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body" id="mfaModalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close-modal="mfaModal">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ALTERAR PRÓPRIA SENHA -->
+  <div class="modal-backdrop" id="passwordModal">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="passwordModalTitle">Alterar Senha</h3>
+        <button class="modal-close" data-close-modal="passwordModal" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="passwordForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="passAtual">Senha Atual *</label>
+            <input id="passAtual" type="password" class="input" required />
+          </div>
+          <div class="field">
+            <label for="passNova">Nova Senha * (mín. 8 caracteres, letras e números)</label>
+            <input id="passNova" type="password" class="input" minlength="8" required />
+          </div>
+          <div class="field">
+            <label for="passConfirmar">Confirmar Nova Senha *</label>
+            <input id="passConfirmar" type="password" class="input" minlength="8" required />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="passwordModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitPass">Alterar Senha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO GENÉRICA -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title" id="confirmTitle">Confirmar Ação</h3>
+        <button class="modal-close" data-close-modal="confirmModal" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="confirm-text"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close-modal="confirmModal">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="{{ url_for('static', path='/js/painel.js') }}" defer></script>
+</body>
+</html>

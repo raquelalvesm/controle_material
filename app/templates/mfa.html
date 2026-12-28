@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificação 2FA - Controle de Material Permanente | JFPI</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='/favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
+</head>
+<body>
+    <main class="login-container">
+        <section class="login-card">
+            <div class="login-header">
+                <div class="logo">JFPI</div>
+                <h1>Controle de Material Permanente</h1>
+                <p>Justiça Federal no Piauí</p>
+            </div>
+
+            <div class="login-content">
+                <h2>Verificação em Dois Fatores (2FA)</h2>
+                <p class="login-subtitle">Informe o código de 6 dígitos gerado pelo seu aplicativo autenticador (Google / Microsoft Authenticator).</p>
+
+                <div class="user-info-box">
+                    <div><strong>Usuário:</strong> {{ user_nome }}</div>
+                    <div><strong>E-mail:</strong> {{ user_email }}</div>
+                </div>
+
+                {% if erro %}
+                <div class="alert-error" role="alert">{{ erro }}</div>
+                {% endif %}
+
+                <form method="POST" action="/mfa">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <div class="form-group">
+                        <label for="codigo">Código 2FA (6 dígitos)</label>
+                        <input
+                            type="text"
+                            id="codigo"
+                            name="codigo"
+                            inputmode="numeric"
+                            pattern="[0-9\s]{6,8}"
+                            placeholder="000000"
+                            autocomplete="one-time-code"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                    <button type="submit">Validar e Entrar</button>
+                    <a href="/login" class="back-link">Cancelar e voltar ao login</a>
+                </form>
+            </div>
+
+            <footer>
+                Controle de Material Permanente - JFPI
+            </footer>
+        </section>
+    </main>
+</body>
+</html>

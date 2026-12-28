@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,6 +6,7 @@
 
     <title>Login - Controle de Material Permanente | JFPI</title>
 
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='/favicon.svg') }}">
     <link rel="stylesheet"
           href="{{ url_for('static', path='/css/style.css') }}">
 </head>
@@ -29,16 +29,22 @@
 
                 <h2>Acesso ao sistema</h2>
 
+                {% if erro %}
+                <div class="alert-error" role="alert">{{ erro }}</div>
+                {% endif %}
+
                 <form method="POST" action="/login">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
                     <div class="form-group">
-                        <label for="usuario">Usuário</label>
+                        <label for="usuario">E-mail institucional</label>
                         <input
                             type="text"
                             id="usuario"
                             name="usuario"
-                            placeholder="Digite seu usuário"
+                            placeholder="Digite seu e-mail institucional"
                             required
+                            autofocus
                         >
                     </div>
 
@@ -48,9 +54,9 @@
                             type="password"
                             id="senha"
                             name="senha"
-                            placeholder="Digite sua senha"
-                            required
+                            placeholder="Digite sua senha (deixe em branco no 1º acesso)"
                         >
+                        <div class="field-hint">No primeiro acesso, informe apenas o seu e-mail institucional e clique em Entrar.</div>
                     </div>
 
                     <button type="submit">Entrar</button>

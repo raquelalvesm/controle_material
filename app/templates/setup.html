@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Configuração Inicial - Controle de Material Permanente | JFPI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', path='/css/style.css') }}">
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <section class="login-card">
+
+            <div class="login-header">
+                <div class="logo">JFPI</div>
+
+                <h1>Controle de Material Permanente</h1>
+
+                <p>Justiça Federal no Piauí</p>
+            </div>
+
+            <div class="login-content">
+
+                <h2>Criar primeiro administrador</h2>
+                <p class="login-subtitle">Defina a conta administradora inicial. A senha deve ter no mínimo 8 caracteres com letras e números.</p>
+
+                {% if erro %}
+                <div class="alert-error" role="alert">{{ erro }}</div>
+                {% endif %}
+
+                <form method="POST" action="/setup">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <div class="form-group">
+                        <label for="nome">Nome completo</label>
+                        <input type="text" id="nome" name="nome" placeholder="Digite seu nome completo" required autofocus>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login">Usuário</label>
+                        <input type="text" id="login" name="login" placeholder="Digite seu usuário de acesso" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">E-mail (opcional)</label>
+                        <input type="email" id="email" name="email" placeholder="nome@jfpi.jus.br">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="senha">Senha (mín. 8 caracteres, letras e números)</label>
+                        <input type="password" id="senha" name="senha" placeholder="Digite sua senha" minlength="8" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmar_senha">Confirmar senha</label>
+                        <input type="password" id="confirmar_senha" name="confirmar_senha" placeholder="Confirme sua senha" minlength="8" required>
+                    </div>
+
+                    <button type="submit">Cadastrar e Entrar</button>
+
+                </form>
+
+            </div>
+
+            <footer>
+                Controle de Material Permanente - JFPI
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
