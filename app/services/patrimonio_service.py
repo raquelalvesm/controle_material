@@ -18,6 +18,7 @@ from app.models.auditoria import Auditoria
 from app.models.bem import Bem
 from app.models.local_fisico import LocalFisico
 from app.schemas.patrimonio import DashboardStats
+from app.database.oracle_connection import obter_conexao_oracle
 
 SITUACOES_AVARIA = (
     "Danificado",
@@ -380,3 +381,21 @@ def criar_backup_sqlite(max_keep: int = 10) -> Path:
             pass
 
     return dst_path
+
+
+
+def consultar_patrimonio(nr_tombo: int):
+    with obter_conexao_oracle() as conexao:
+        with conexao.cursor() as cursor:
+            cursor.execute(
+                "SELECT * FROM tombo WHERE nu_tombo = :nr_tombo",
+                {"nr_tombo": nr_tombo}
+            )
+
+            resultado = cursor.fetchone()
+
+            if resultado is None:
+                return None
+
+            colunas = [col[0].lower() for col in cursor.description]
+            return dict(zip(colunas, resultado))
