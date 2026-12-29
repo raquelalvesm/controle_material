@@ -1,21 +1,42 @@
+
 # Controle de Material Permanente – JFPI
 
-Sistema de gestão e controle de bens permanentes da Justiça Federal no Piauí.
+Sistema de gestão, consulta e controle de bens permanentes da Justiça Federal no Piauí.
 
-## 1. Pré-requisitos
+O projeto tem como objetivo apoiar as atividades de controle patrimonial e conferência de inventário, utilizando dados institucionais do Oracle e armazenamento das informações operacionais no PostgreSQL.
+
+---
+
+## 1. Tecnologias utilizadas
+
+| Tecnologia | Finalidade |
+|---|---|
+| Python 3.12+ | Linguagem de programação |
+| FastAPI | Framework da aplicação |
+| SQLAlchemy | Mapeamento objeto-relacional (ORM) |
+| Alembic | Controle de migrações |
+| PostgreSQL | Banco de dados da aplicação |
+| Oracle | Fonte institucional de dados patrimoniais |
+| Jinja2 | Renderização de páginas HTML |
+| Argon2 | Hash e verificação de senhas |
+| Uvicorn | Servidor da aplicação |
+| Git/GitHub | Versionamento e colaboração |
+
+## 2. Pré-requisitos
 
 Cada desenvolvedor deverá possuir:
 
 - Python 3.12 ou superior;
 - Git;
 - Visual Studio Code;
-- Acesso de rede ao servidor PostgreSQL de desenvolvimento.
+- Acesso de rede ao servidor PostgreSQL de desenvolvimento;
+- Credenciais autorizadas para acessar o banco de dados.
 
-**Não é necessário instalar PostgreSQL ou Docker na máquina local.** O banco de dados já está hospedado no servidor compartilhado da equipe.
+**Importante:** não é necessário instalar PostgreSQL ou Docker na máquina local. O banco `controle_material_permanente` já está hospedado no servidor compartilhado da equipe.
 
-## 2. Baixar o projeto
+## 3. Baixar o projeto
 
-Abra o terminal e escolha uma pasta para armazenar o projeto:
+Abra o PowerShell e escolha uma pasta para armazenar o projeto:
 
 ```powershell
 cd C:\Users\SEU_USUARIO\Documents
@@ -27,13 +48,15 @@ Clone o repositório:
 git clone https://github.com/raquelalvesm/controle_material.git
 ```
 
-Entre na pasta:
+Entre na pasta criada pelo Git:
 
 ```powershell
-cd Controle_material_permanente
+cd controle_material
 ```
 
-## 3. Criar o ambiente virtual
+## 4. Criar o ambiente virtual
+
+Crie o ambiente virtual:
 
 ```powershell
 python -m venv venv
@@ -45,7 +68,7 @@ Ative o ambiente:
 .\venv\Scripts\Activate.ps1
 ```
 
-Se o PowerShell bloquear a execução:
+Caso o PowerShell bloqueie a execução de scripts, execute:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
@@ -57,27 +80,29 @@ Depois, ative novamente:
 .\venv\Scripts\Activate.ps1
 ```
 
-O terminal deverá apresentar `(venv)`.
+O terminal deverá apresentar `(venv)` antes do caminho da pasta.
 
-## 4. Instalar as dependências
+## 5. Instalar as dependências
+
+Atualize o instalador de pacotes:
 
 ```powershell
 python -m pip install --upgrade pip
 ```
 
+Instale as dependências do projeto:
+
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-## 5. Configurar o acesso ao PostgreSQL
+O arquivo `requirements.txt` contém as bibliotecas necessárias para executar a aplicação.
 
-O projeto utiliza um PostgreSQL hospedado no servidor de desenvolvimento compartilhado.
+## 6. Configurar as variáveis de ambiente
 
-Não é necessário criar banco de dados local.
+Na raiz do projeto, faça uma cópia do arquivo `.env.example` e renomeie a cópia para `.env`.
 
-Na raiz do projeto, copie o arquivo `.env.example` e renomeie a cópia para `.env`.
-
-Configure os dados fornecidos pela equipe:
+Exemplo:
 
 ```env
 APP_NAME=Controle de Material Permanente - JFPI
@@ -87,63 +112,89 @@ DATABASE_URL=postgresql+psycopg://USUARIO:SENHA@SERVIDOR:5432/controle_material_
 ORACLE_USER=
 ORACLE_PASSWORD=
 ORACLE_DSN=
+
+SECRET_KEY=COLOQUE_UMA_CHAVE_SECRETA_FORTE
 ```
 
-Cada desenvolvedor deverá utilizar as credenciais autorizadas para acessar o servidor.
+Substitua os valores de exemplo pelas informações fornecidas pela equipe responsável.
+
+Para gerar uma chave secreta, utilize:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
 
 **Segurança:**
-- Nunca enviar o arquivo `.env` ao GitHub.
-- Não compartilhar senhas em arquivos ou mensagens públicas.
-- Não alterar configurações do banco compartilhado sem autorização.
 
-## 6. Migrações do banco
+- Nunca envie o arquivo `.env` ao GitHub.
+- Não compartilhe senhas ou chaves secretas.
+- Utilize somente credenciais autorizadas.
+- Não altere configurações do banco compartilhado sem autorização.
 
-O banco `controle_material_permanente` já existe no servidor de desenvolvimento.
+## 7. Banco de dados PostgreSQL
 
-As migrações são controladas pelo Alembic.
+O banco `controle_material_permanente` já existe no servidor PostgreSQL de desenvolvimento.
 
-**Importante:** somente o responsável técnico autorizado deverá executar:
+Cada desenvolvedor deverá configurar sua conexão no arquivo `.env`.
+
+Não é necessário criar um banco local.
+
+### Migrações com Alembic
+
+O projeto utiliza Alembic para controlar as alterações na estrutura do banco.
+
+O comando para aplicar as migrações é:
 
 ```powershell
 alembic upgrade head
 ```
 
-Os demais desenvolvedores não devem executar migrações no banco compartilhado sem autorização.
+**Atenção:** por se tratar de um banco compartilhado, somente o responsável técnico autorizado deverá executar migrações. Os demais desenvolvedores deverão solicitar autorização antes de qualquer alteração estrutural.
 
-## 7. Criar usuário administrador
+## 8. Cadastro do administrador
 
-O cadastro inicial é realizado pelo script:
+O cadastro inicial do administrador é realizado pelo script:
 
 ```powershell
 python criar_usuario.py
 ```
 
-Esse procedimento deverá ser executado pelo responsável autorizado, evitando cadastros duplicados no ambiente compartilhado.
+Esse procedimento deverá ser executado somente pelo responsável autorizado, evitando cadastros duplicados no ambiente compartilhado.
 
-## 8. Executar o sistema
-- Atualize o requirements.txt:
-python -m pip freeze > requirements.txt
+As senhas são armazenadas utilizando hash, não em texto puro.
 
-Com o ambiente virtual ativado e o `.env` configurado:
+## 9. Executar o sistema
+
+Com o ambiente virtual ativado e o arquivo `.env` configurado, execute:
 
 ```powershell
 python -m uvicorn app.main:app --reload --port 8001
 ```
 
-Acesse:
+Acesse pelo navegador:
 
-- Sistema: http://127.0.0.1:8001
-- Documentação API: http://127.0.0.1:8001/docs
+- **Sistema:** http://127.0.0.1:8001
+- **Documentação da API:** http://127.0.0.1:8001/docs
 
-Para encerrar:
+Para encerrar o servidor, utilize:
 
 ```text
 CTRL + C
 ```
 
-## 9. Atualizar o código pelo Git
+## 10. Atualização das dependências
 
-Antes de iniciar uma atividade:
+Sempre que uma nova biblioteca for instalada, atualize o arquivo `requirements.txt`:
+
+```powershell
+python -m pip freeze > requirements.txt
+```
+
+Depois, verifique as alterações e envie o arquivo atualizado ao repositório, conforme o fluxo de trabalho da equipe.
+
+## 11. Fluxo de trabalho com Git
+
+Antes de iniciar uma atividade, atualize o código:
 
 ```powershell
 git pull origin main
@@ -161,50 +212,56 @@ Adicione os arquivos modificados:
 git add .
 ```
 
-Crie um commit:
+Crie um commit com uma descrição objetiva:
 
 ```powershell
 git commit -m "Descrição das alterações"
 ```
 
-Envie para o GitHub:
+Envie as alterações:
 
 ```powershell
 git push origin main
 ```
 
-Respeite o fluxo de branches e revisão definido pela equipe.
+Respeite o fluxo de branches, revisão e aprovação definido pela equipe.
 
-## 10. Tecnologias utilizadas
-
-| Tecnologia | Finalidade |
-|---|---|
-| Python | Linguagem de programação |
-| FastAPI | Framework da aplicação |
-| SQLAlchemy | ORM |
-| Alembic | Migrações do banco |
-| PostgreSQL | Banco da aplicação |
-| Oracle | Fonte institucional de dados patrimoniais |
-| Jinja2 | Templates HTML |
-| Argon2 | Proteção de senhas |
-| Uvicorn | Servidor da aplicação |
-| Git/GitHub | Versionamento |
-
-## 11. Estrutura do projeto
+## 12. Estrutura do projeto
 
 ```text
-Controle_material_permanente/
+controle_material/
+│
 ├── app/
 │   ├── core/
+│   │   └── security.py
+│   │
 │   ├── database/
+│   │   ├── base.py
+│   │   ├── connection.py
+│   │   └── oracle_connection.py
+│   │
 │   ├── models/
+│   │   ├── __init__.py
+│   │   └── Usuario.py
+│   │
 │   ├── routes/
+│   │   └── auth.py
+│   │
 │   ├── schemas/
 │   ├── services/
+│   │
 │   ├── templates/
+│   │   ├── login.html
+│   │   └── painel.html
+│   │
 │   ├── static/
+│   │   └── css/
+│   │       └── style.css
+│   │
 │   └── main.py
+│
 ├── migrations/
+├── .env
 ├── .env.example
 ├── .gitignore
 ├── alembic.ini
@@ -213,67 +270,21 @@ Controle_material_permanente/
 └── README.md
 ```
 
-## 12. Recomendações
+*Estrutura de referência, sujeita à evolução do projeto.*
+
+## 13. Recomendações de segurança e desenvolvimento
 
 - Não versionar arquivos `.env`.
 - Não armazenar senhas em texto puro.
+- Não compartilhar credenciais de acesso.
 - Não alterar diretamente os dados de origem do Oracle.
 - Não executar migrações no banco compartilhado sem autorização.
-- Atualizar o `requirements.txt` sempre que instalar novas dependências.
+- Atualizar o `requirements.txt` após instalar novas dependências.
 - Manter o código atualizado com o repositório GitHub.
+- Testar as alterações localmente antes de enviá-las ao repositório.
 
 ---
 
 **Controle de Material Permanente – JFPI**
 
 Projeto de desenvolvimento interno da Justiça Federal no Piauí.
-# PatrimônioOS — Controle de Material Permanente (Ver_002)
-
-Versão endurecida, escalável e completa do sistema de inventário e inspeção patrimonial da **JFPI**, preservando a tela de login institucional original e o layout do painel **PatrimônioOS** (sem dados de exemplo).
-
-## Melhorias Aplicadas na Ver_002
-
-### Segurança
-- **Proteção CSRF explícita (Double-Submit Cookie + validação `Origin`/`Referer`)** em todos os formulários HTML e chamadas REST de escrita.
-- **Rate limiting contra força bruta** em `POST /login` (sliding window por IP e por usuário, retornando `429`).
-- **Revogação real de JWT no servidor** via tabela `tokens_revogados` no logout e `token_version` ao alterar senha/perfil/desativar usuário.
-- **Proteção contra CSV / Excel Formula Injection** na geração de `.xlsx` e `.csv`.
-- **Content-Security-Policy (CSP)** e cabeçalhos de segurança HTTP completos.
-- **OpenAPI (`/docs`) desabilitado por padrão** (`ENABLE_DOCS=false` no `.env`).
-- **Política de senha forte** (mínimo 8 caracteres com letras e números) e remoção de scripts com senha em texto puro.
-- **Limite de tamanho de backup JSON** (`MAX_BACKUP_MB=10`) e logs de erro sem vazamento de stack trace para o cliente.
-
-### Estabilidade e Escalabilidade
-- **Paginação e filtros no servidor (SQL)** para bens, locais físicos e auditoria, além de **agregação SQL** para KPIs.
-- **Tratamento de `IntegrityError`** em cadastros/edições concorrentes (retornando `409 Conflict`).
-- **`Numeric(14, 2)` (`Decimal`)** para valor contábil e **`DateTime(timezone=True)`** para `data_conferencia`.
-- **SQLite com `PRAGMA busy_timeout=5000` + WAL + `foreign_keys=ON`**, e suporte pronto a **PostgreSQL**.
-- **Alembic** configurado (`alembic.ini` + `migrations/env.py`) para migrações versionadas.
-- **Importação de backup transparente** com contagem de registros importados, ignorados e lista de avisos.
-- **Logging rotacionado** em `data/app.log`, cache em memória da chave secreta (`@lru_cache`) e suíte de testes em `tests/test_api.py`.
-
-### Usabilidade
-- **Pré-cadastro por e-mail institucional + 1º acesso simplificado**: o administrador pré-cadastra pessoas (individualmente ou importando lista CSV/TXT) com nome, e-mail institucional e perfil. Ao digitar o e-mail no login sem senha, o sistema reconhece a conta e direciona para `/primeiro-acesso` (exibindo nome, e-mail e nível de acesso) para o usuário cadastrar apenas a própria senha.
-- **Listagem pesquisável e paginada de bens** na aba Conferência, com **edição** (`PUT /api/bens/{id}`) e **exclusão** (`DELETE /api/bens/{id}`) na interface.
-- **Gestão de Usuários (RBAC)** na interface (perfil `admin`) e modal de **Alterar Senha** para qualquer usuário logado.
-- **Aba de Auditoria** com busca e paginação.
-- **Modal "Bens do Local" interativo** (clique em qualquer bem para ir direto à conferência).
-- **Downloads via `fetch` + `Blob`** com tratamento real de erros, proteção contra duplo clique em todos os formulários, fechamento de modais com `Esc` e foco automático.
-
-## Como Executar
-
-1. Crie o primeiro administrador (pelo terminal, sem deixar senha em arquivo):
-   ```powershell
-   cd "E:\Arquivos\DESENVOLVIMENTO\GESTÃO_PATRIMÔNIO\Ver_002"
-   E:\DevApps\python_core\python.exe criar_usuario.py
-   ```
-   *(Ou acesse `http://127.0.0.1:8003/setup` antes de existir qualquer usuário.)*
-2. Dê duplo clique em `iniciar_gerenciador.bat`.
-3. Acesse **`http://127.0.0.1:8003`** no navegador.
-
-## Como Rodar os Testes Automatizados
-
-```powershell
-cd "E:\Arquivos\DESENVOLVIMENTO\GESTÃO_PATRIMÔNIO\Ver_002"
-E:\DevApps\python_core\python.exe -m pytest -v
-```
