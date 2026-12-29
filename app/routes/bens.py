@@ -32,6 +32,8 @@ from app.services.patrimonio_service import (
     normalizar_tombo,
     registrar_auditoria,
 )
+from app.services.patrimonio_service import consultar_patrimonio
+
 
 router = APIRouter(prefix="/api/bens", tags=["Bens Patrimoniais"])
 
@@ -415,3 +417,28 @@ def remover_bem(
     bem.versao = int(bem.versao) + 1
     registrar_auditoria(db, user.nome, "Bem baixado", f"{bem.tombo} — {bem.descricao} (baixa lógica).")
     db.commit()
+
+
+@router.get("/consulta-oracle")
+def consultar_oracle(
+    tombo: int = Query(..., gt=0),
+    _user: Usuario = Depends(get_current_user),
+):
+    try:
+        resultado = consultar_patrimonio(tombo)
+
+        if resultado is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Patrimônio {tombo} não encontrado no Oracle."
+            )
+
+        return resultado
+
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Erro ao consultar o banco Oracle."
+        )
