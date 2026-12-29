@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     FIRST_ACCESS_COOKIE_NAME: str = "patrimonio_os_first_access"
     MFA_COOKIE_NAME: str = "patrimonio_os_mfa_pending"
     CSRF_COOKIE_NAME: str = "patrimonio_os_csrf"
-    ENABLE_DOCS: bool = False
+    ENABLE_DOCS: bool = True
     MAX_BACKUP_MB: int = 10
     TRUSTED_PROXIES: str = "127.0.0.1,::1"
     ACTIVATION_PIN_EXPIRE_HOURS: int = 72
